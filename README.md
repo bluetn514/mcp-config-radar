@@ -5,6 +5,7 @@
 **Detect MCP server configuration drift, scope conflicts, and hardcoded secrets across AI coding tools with secret-safe, CI-friendly reports.**
 
 [![CI](https://github.com/bluetn514/mcp-config-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/bluetn514/mcp-config-radar/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/mcp-config-radar)](https://pypi.org/project/mcp-config-radar/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Zero Dependencies](https://img.shields.io/badge/runtime-zero%20dependencies-2E8B57)](#installation)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -24,9 +25,17 @@ When the same MCP server is configured across **Claude Code**, **OpenAI Codex**,
 
 Requires Python 3.11 or newer.
 
+Install from PyPI:
+
 ```bash
-python -m pip install .
+python -m pip install mcp-config-radar
 mcp-config-radar .
+```
+
+Or run directly without a permanent install using `uvx`:
+
+```bash
+uvx mcp-config-radar .
 ```
 
 Or install from a local clone:

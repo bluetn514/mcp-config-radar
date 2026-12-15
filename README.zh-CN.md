@@ -5,6 +5,7 @@
 **在不同 AI 编程工具之间检测 MCP 服务器配置漂移、作用域冲突与明文凭证风险，生成不泄露敏感值的 CI 报告。**
 
 [![CI](https://github.com/bluetn514/mcp-config-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/bluetn514/mcp-config-radar/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/mcp-config-radar)](https://pypi.org/project/mcp-config-radar/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![零运行时依赖](https://img.shields.io/badge/runtime-zero%20dependencies-2E8B57)](#安装)
 [![许可证：MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -24,9 +25,17 @@
 
 需要 Python 3.11 或更高版本。
 
+从 PyPI 安装：
+
 ```bash
-python -m pip install .
+python -m pip install mcp-config-radar
 mcp-config-radar .
+```
+
+也可以用 `uvx` 直接运行而无需全局安装：
+
+```bash
+uvx mcp-config-radar .
 ```
 
 或从本地克隆安装：
