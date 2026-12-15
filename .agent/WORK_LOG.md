@@ -14,5 +14,5 @@
 ## 2026-12-15 — Authorized Actions 1–4 Execution
 - **Action 1**: Pushed `main` (`025fee1..9d3b88c`) to `origin` via system proxy `127.0.0.1:3067`; CI run `49481428780` completed with `success` across all 9 matrix jobs (Ubuntu/Windows/macOS × Python 3.11/3.12/3.13).
 - **Action 2**: Created and pushed annotated tag `v0.2.0`; Release run `49481474068` completed with `success` and published `https://github.com/bluetn514/mcp-config-radar/releases/tag/v0.2.0` with 2 assets.
-- **Action 3**: Checked PyPI credentials (`HAS_TWINE_PASSWORD=False`, `HAS_TWINE_USERNAME=False`, `HAS_PYPIRC=False`); documented Trusted Publishing setup.
+- **Action 3**: Configured PyPI Trusted Publishing (`pypa/gh-action-pypi-publish@release/v1` in `.github/workflows/release.yml`), bumped to `0.2.1` (`71548aa`), tagged `v0.2.1`. Release run `49484247797` (`build`, `github-release`, `publish-pypi`) and CI run `49484232531` both completed with `success`. Verified live at `https://pypi.org/project/mcp-config-radar/` (`0.2.1`) and `https://github.com/bluetn514/mcp-config-radar/releases/tag/v0.2.1`.
 - **Action 4**: Checked `gh` CLI (`HAS_GH=False`); external PR submissions remain ready in `docs/ECOSYSTEM_SUBMISSIONS.md` pending `gh` install/auth or browser submission.
