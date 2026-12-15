@@ -6,20 +6,13 @@
 - Researched OpenAI Codex for Open Source criteria (`https://openai.com/form/codex-for-oss/`), peer tools (`mcp-sync`, `mcp-audit`, `mcp-doctor`, `mcp-config-doctor`), and official client paths.
 - Cloned repo to `C:\Users\MECHREVO\.gemini\antigravity\scratch\mcp-config-radar` and created `.venv`.
 
-## 2026-12-15 — Phase 1: Core Enhancements (`0.2.0`)
-- Added `scope` tracking to `ConfigSource` (`models.py`).
-- Added project-level `.codex/config.toml` and `.agents/mcp_config.json`, plus user-level Antigravity (`~/.gemini/config/mcp_config.json`) and VS Code user `mcp.json` discovery, and fixed `infer_client` precedence (`discovery.py`).
-- Implemented stdlib-only `_strip_jsonc` (comments + trailing commas) and graceful loading of shared settings files without an MCP map (`loader.py`).
-- Normalized `url`/`serverUrl`/`httpUrl` and `headers`/`http_headers`/`env_http_headers`, implemented `MCP401`/`MCP402`/`MCP403` diagnostics, and added `--ignore-server`, `--ignore-field`, `--no-secret-check` (`compare.py`, `cli.py`).
-- Added `markdown_report` (`--format markdown`) and `--fail-on any` (`report.py`, `cli.py`).
-- Fixed PEP 639 `pyproject.toml` issue and bumped version to `0.2.0`.
+## 2026-12-15 — Phase 1–5: Release `0.2.0` Engineering, Tests, Docs & Application Prep
+- Implemented `scope` tracking, Codex `.codex/config.toml` & Antigravity `.agents/mcp_config.json` / `~/.gemini/config/mcp_config.json`, VS Code user config, JSONC parsing, `MCP401`/`MCP402`/`MCP403` diagnostics, `--format markdown`, `--ignore-server`, `--ignore-field`, `--no-secret-check`, `--fail-on any`, and PEP 639 packaging fix.
+- Added 5 test modules (35 passed, 1 skipped on non-elevated Windows, 90.94% branch coverage), `ruff check .` (0 errors), `python -m build --no-isolation` + `twine check dist/*`.
+- Added `.github/workflows/ci.yml`, `.github/workflows/release.yml`, issue/PR templates, `CODE_OF_CONDUCT.md`, `ROADMAP.md`, `docs/TROUBLESHOOTING.md`, `docs/ECOSYSTEM_SUBMISSIONS.md`, `examples/multi-client/`, and `docs/codex-oss-application/*`.
 
-## 2026-12-15 — Phase 2 & 3: Tests, CI, and Standardization
-- Added 5 test modules in `tests/` (`test_discovery.py`, `test_loader.py`, `test_compare_and_diagnostics.py`, `test_secret_safety.py`, `test_reports_and_cli.py`).
-- Added `.github/workflows/ci.yml` (Ubuntu/Windows/macOS × Python 3.11/3.12/3.13) and `.github/workflows/release.yml`.
-- Added issue/PR templates, `CODE_OF_CONDUCT.md`, `ROADMAP.md`, `docs/TROUBLESHOOTING.md`, `examples/multi-client/`, and updated `README.md`, `README.zh-CN.md`, and `CHANGELOG.md`.
-
-## 2026-12-15 — Phase 4, 5 & Final Verification
-- Created `docs/ECOSYSTEM_SUBMISSIONS.md` with pending-approval community/registry checklist.
-- Created `docs/codex-oss-application/` (`ELIGIBILITY.md`, `PROJECT_IMPACT.md`, `MAINTAINER_PROFILE.md`, `CODEX_USE_PLAN.md`, `EVIDENCE.md`, `APPLICATION_DRAFT.md`).
-- Verified `ruff check .` (0 errors), `pytest` (35 passed, 1 skipped, 90.94% branch coverage), `python -m build --no-isolation`, and `twine check dist/*`.
+## 2026-12-15 — Authorized Actions 1–4 Execution
+- **Action 1**: Pushed `main` (`025fee1..9d3b88c`) to `origin` via system proxy `127.0.0.1:3067`; CI run `49481428780` completed with `success` across all 9 matrix jobs (Ubuntu/Windows/macOS × Python 3.11/3.12/3.13).
+- **Action 2**: Created and pushed annotated tag `v0.2.0`; Release run `49481474068` completed with `success` and published `https://github.com/bluetn514/mcp-config-radar/releases/tag/v0.2.0` with 2 assets.
+- **Action 3**: Checked PyPI credentials (`HAS_TWINE_PASSWORD=False`, `HAS_TWINE_USERNAME=False`, `HAS_PYPIRC=False`); documented Trusted Publishing setup.
+- **Action 4**: Checked `gh` CLI (`HAS_GH=False`); external PR submissions remain ready in `docs/ECOSYSTEM_SUBMISSIONS.md` pending `gh` install/auth or browser submission.

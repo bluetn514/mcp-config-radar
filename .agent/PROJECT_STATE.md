@@ -2,20 +2,17 @@
 
 - **Repository**: `https://github.com/bluetn514/mcp-config-radar`
 - **Local Workspace**: `C:\Users\MECHREVO\.gemini\antigravity\scratch\mcp-config-radar`
-- **Local Version**: `0.2.0` (committed locally on `main`; remote `origin/main` still at `025fee1` until pushed by user)
+- **Current Released Version**: `v0.2.0` (`https://github.com/bluetn514/mcp-config-radar/releases/tag/v0.2.0`, 2 distribution assets attached)
 - **License**: MIT (`LICENSE`)
 - **Runtime Dependencies**: Zero (Python >= 3.11 standard library only)
 
 ## Verified Metrics (2026-12-15)
-- **Remote GitHub Snapshot**: 1 star, 0 forks, 0 open issues/PRs, 0 published releases, 3 remote commits by `bluetn514`
-- **Lint (`ruff check .`)**: Passed (`0` errors)
-- **Automated Tests (`pytest -v --cov=mcp_config_radar`)**: `35 passed, 1 skipped` (symlink test skipped without Windows elevated privileges), **90.94%** branch coverage (`>= 85%` threshold met)
-- **Build & Packaging (`python -m build --no-isolation` + `twine check dist/*`)**: Passed (`mcp_config_radar-0.2.0.tar.gz` and `mcp_config_radar-0.2.0-py3-none-any.whl`)
+- **GitHub Actions CI (`49481428780`)**: **Passed** — all 9 matrix jobs (`ubuntu-latest`, `windows-latest`, `macos-latest` × Python `3.11`, `3.12`, `3.13`) succeeded (`https://github.com/bluetn514/mcp-config-radar/actions/runs/49481428780`)
+- **GitHub Actions Release (`49481474068`)**: **Passed** — `v0.2.0` published with 2 assets (`https://github.com/bluetn514/mcp-config-radar/actions/runs/49481474068`)
+- **Local Lint & Coverage**: `ruff check .` passed (`0` errors); `pytest` 35 passed / 1 skipped, **90.94%** branch coverage
 
-## Phase Progress
-- **Phase 0 (Audit & Gap Analysis)**: Done
-- **Phase 1 (Core Feature Enhancements)**: Done
-- **Phase 2 (Engineering Quality & Tests)**: Done
-- **Phase 3 (Open-Source Standardization)**: Done
-- **Phase 4 (Ecosystem & Community Prep)**: Done (pending-approval checklist ready in `docs/ECOSYSTEM_SUBMISSIONS.md`)
-- **Phase 5 (Codex for Open Source Materials)**: Done (drafted in `docs/codex-oss-application/`)
+## Action Status (1–4)
+- **Action 1 (Push `main`)**: Done (`025fee1..9d3b88c`), 9/9 CI jobs passed
+- **Action 2 (`v0.2.0` Release)**: Done (`https://github.com/bluetn514/mcp-config-radar/releases/tag/v0.2.0`)
+- **Action 3 (PyPI Publish)**: Blocked locally (no `TWINE_PASSWORD` / `~/.pypirc`); ready for Trusted Publishing (OIDC)
+- **Action 4 (Ecosystem PRs)**: Blocked on CLI (`gh` CLI not installed; `HAS_GH=False`)
