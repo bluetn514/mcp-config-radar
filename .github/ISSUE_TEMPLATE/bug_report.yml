@@ -1,0 +1,33 @@
+name: Bug Report
+description: Report a bug, parsing issue, or unexpected drift finding
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do NOT paste real API keys, tokens, passwords, or unredacted personal config files.**
+        Replace sensitive values with placeholders such as `${GITHUB_TOKEN}` before submitting.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the expected behavior and what mcp-config-radar reported instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Sanitized config & command
+      description: Share the command you ran and a minimal, sanitized config snippet (no secrets).
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, and mcp-config-radar version (`mcp-config-radar --version`)
+      placeholder: "Windows 11 / Python 3.12 / mcp-config-radar 0.2.0"
+    validations:
+      required: true

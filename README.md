@@ -2,17 +2,25 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
-**Compare MCP server configs across AI coding tools with secret-safe diffs and CI reports.**
+**Detect MCP server configuration drift, scope conflicts, and hardcoded secrets across AI coding tools with secret-safe, CI-friendly reports.**
 
-![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
-![Zero runtime dependencies](https://img.shields.io/badge/runtime-zero%20dependencies-2E8B57)
-![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+[![CI](https://github.com/bluetn514/mcp-config-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/bluetn514/mcp-config-radar/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![Zero Dependencies](https://img.shields.io/badge/runtime-zero%20dependencies-2E8B57)](#installation)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-When the same MCP server is configured in Claude Code, Cursor, VS Code, or Gemini CLI, differences can make one tool behave differently from another. `mcp-config-radar` compares those entries locally and produces a CI-friendly report without printing sensitive values.
+When the same MCP server is configured across **Claude Code**, **OpenAI Codex**, **Cursor**, **VS Code**, **Gemini CLI**, and **Antigravity**, small differences in command arguments, environment variable names, or HTTP headers can make a server work in one editor and silently fail in another. `mcp-config-radar` scans those configs locally—read-only and without runtime dependencies—and emits CI-friendly reports without printing sensitive values.
 
 ![MCP Config Radar compares client config files and reports field names without exposing values](docs/overview.svg)
 
-## Quick start
+## Why MCP Config Radar?
+
+- **Read-only by design**: Unlike sync/transpiler tools that overwrite client configs or runtime tools that execute servers, `mcp-config-radar` never modifies files, spawns processes, or makes network requests.
+- **Cross-format parity**: Normalizes JSON, JSONC (`//` comments, `/* */` blocks, trailing commas), and Codex TOML (`[mcp_servers]`, `http_headers`) alongside field aliases such as `url` / `serverUrl` / `httpUrl`.
+- **Value-free reports**: Command args, environment variable values, URL credentials, and HTTP header values are compared in memory and **never** written to `text`, `json`, `markdown`, or `sarif` output.
+- **Zero runtime dependencies**: Built exclusively on the Python 3.11+ standard library.
+
+## Installation
 
 Requires Python 3.11 or newer.
 
@@ -21,7 +29,7 @@ python -m pip install .
 mcp-config-radar .
 ```
 
-Or run directly from a checkout:
+Or install from a local clone:
 
 ```bash
 git clone https://github.com/bluetn514/mcp-config-radar.git
@@ -29,16 +37,24 @@ cd mcp-config-radar
 python -m pip install .
 ```
 
-You can also run it without installing the command entry point:
+You can also run without installing console scripts:
 
 ```bash
 python -m mcp_config_radar .
 ```
 
-Example output:
+## Quick start
+
+Try the bundled example:
+
+```bash
+mcp-config-radar examples/project
+```
+
+Actual output:
 
 ```text
-mcp-config-radar 0.1.0
+mcp-config-radar 0.2.0
 
 Scanned 3 config(s) and 3 server definition(s).
   claude-code      .mcp.json (1 server(s))
@@ -46,26 +62,49 @@ Scanned 3 config(s) and 3 server definition(s).
   vscode           .vscode/mcp.json (1 server(s))
 
 CONFIGURATION DRIFT
-  DRIFT    server 'github' differs between .mcp.json and .cursor/mcp.json; fields: env
-  DRIFT    server 'github' differs between .mcp.json and .vscode/mcp.json; fields: args, env
+  DRIFT     server 'github' differs between .mcp.json and .cursor/mcp.json; fields: env
+  DRIFT     server 'github' differs between .cursor/mcp.json and .vscode/mcp.json; fields: env
   Values for command args, environment variables, and HTTP headers are never printed.
 
-Summary: 2 drift, 0 missing expected server(s), 0 config error(s).
+Summary: 2 drift, 0 missing expected server(s), 0 conflict(s), 0 hygiene warning(s), 0 config error(s).
 ```
 
-Try it on the bundled example:
+Or try the multi-client example covering **Antigravity**, **Codex** (TOML), **Cursor**, and **VS Code** (JSONC):
 
 ```bash
-mcp-config-radar examples/project
+mcp-config-radar examples/multi-client
 ```
 
-## What it checks
+Actual output:
 
-- Finds same-named MCP servers in supported config files and compares their transport, command, arguments, working directory, URL, enabled state, environment, and HTTP headers.
-- Can check that every server appears in a set of clients you name with `--expect`.
-- Reports invalid JSON/TOML, duplicate JSON keys, and malformed server maps.
-- Emits readable text, machine-readable JSON, or SARIF for code scanning.
-- Returns `1` on drift and `2` on unreadable or invalid config, making it suitable for CI.
+```text
+mcp-config-radar 0.2.0
+
+Scanned 4 config(s) and 6 server definition(s).
+  antigravity      .agents/mcp_config.json (2 server(s))
+  codex            .codex/config.toml (2 server(s))
+  cursor           .cursor/mcp.json (1 server(s))
+  vscode           .vscode/mcp.json (1 server(s))
+
+CONFIGURATION DRIFT
+  DRIFT     server 'github' differs between .agents/mcp_config.json and .cursor/mcp.json; fields: env
+  DRIFT     server 'github' differs between .codex/config.toml and .cursor/mcp.json; fields: env
+  DRIFT     server 'github' differs between .cursor/mcp.json and .vscode/mcp.json; fields: env
+  Values for command args, environment variables, and HTTP headers are never printed.
+
+Summary: 3 drift, 0 missing expected server(s), 0 conflict(s), 0 hygiene warning(s), 0 config error(s).
+```
+
+## Diagnostic & finding codes
+
+| Code | Severity | Meaning |
+| --- | --- | --- |
+| `MCP001` | `error` | Unreadable file, duplicate JSON key, invalid JSON/JSONC/TOML, or invalid server map |
+| `MCP201` | `warning` | Same-named server differs across two different client families (reports differing field names only) |
+| `MCP301` | `warning` | Server is missing from a client named via `--expect` |
+| `MCP401` | `warning` | Potential hardcoded secret literal in `env`, `headers`, `url`, or `args` (reports field path only) |
+| `MCP402` | `warning` | Incomplete or ambiguous server definition (e.g., missing `command`/`url`, both set, or malformed `args`) |
+| `MCP403` | `warning` | Same-client scope conflict (e.g., project vs `--user` config for the same client disagree) |
 
 ## Supported config locations
 
@@ -74,16 +113,17 @@ Project discovery searches the project tree and skips dependency/build folders s
 | Client | Project config | `--user` config |
 | --- | --- | --- |
 | Claude Code | `.mcp.json` | `~/.claude.json` |
+| Codex | `.codex/config.toml` | `$CODEX_HOME/config.toml` / `~/.codex/config.toml` |
+| Antigravity | `.agents/mcp_config.json` | `~/.gemini/config/mcp_config.json` |
 | Cursor | `.cursor/mcp.json` | `~/.cursor/mcp.json` |
-| VS Code | `.vscode/mcp.json` | — |
+| VS Code | `.vscode/mcp.json` (JSON & JSONC) | OS-specific `Code/User/mcp.json` |
 | Gemini CLI | `.gemini/settings.json` | `~/.gemini/settings.json` |
-| Codex | — | `~/.codex/config.toml` |
 | Claude Desktop | — | OS-specific `claude_desktop_config.json` |
 | Windsurf | — | `~/.codeium/windsurf/mcp_config.json` |
 
 User-level files are only inspected when you pass `--user`. Pass any other file explicitly with `--config PATH`.
 
-## Examples
+## CLI examples
 
 ### Include user-level config
 
@@ -97,46 +137,49 @@ mcp-config-radar . --user
 mcp-config-radar . --expect cursor,vscode,codex
 ```
 
-The expected-client check is opt-in because not every repository uses every editor.
+### Suppress expected differences
 
-### JSON report
+```bash
+mcp-config-radar . --ignore-server local-dev --ignore-field env
+```
+
+### Machine-readable, Markdown, and SARIF reports
 
 ```bash
 mcp-config-radar . --format json > mcp-config-radar.json
-```
-
-### SARIF report
-
-```bash
+mcp-config-radar . --format markdown >> "$GITHUB_STEP_SUMMARY"
 mcp-config-radar . --format sarif > mcp-config-radar.sarif
 ```
 
-See [the GitHub Actions example](examples/ci/mcp-config-radar.yml) for uploading SARIF and failing the job when drift is present.
+See [examples/ci/mcp-config-radar.yml](examples/ci/mcp-config-radar.yml) for uploading SARIF in GitHub Actions.
 
-### Inspect a non-standard path
+### Control CI failure behavior
 
-```bash
-mcp-config-radar . --config ./config/team-mcp.json
-```
+- `--fail-on drift` (default): exit `1` on `MCP201`, `MCP301`, or `MCP403`.
+- `--fail-on any`: also exit `1` on `MCP401` and `MCP402` hygiene warnings.
+- `--fail-on never`: exit `0` unless `MCP001` parse/load errors occur (which always exit `2`).
 
 ## Privacy and safety
 
-- The tool is read-only. It does not rewrite config files, execute server commands, or contact remote MCP endpoints.
-- Config values stay local and are compared in memory.
-- Reports never include command args, environment values, URL credentials, or HTTP header values. For these fields, a report names only the field that differs.
-- Use `--user` only when you want personal config locations included in the scan.
-
-## Scope
-
-MCP Config Radar compares same-named server entries across client config files. It does not launch configured processes, probe endpoints, benchmark servers, or decide whether a difference is intentional. If two clients need different settings, the report shows which fields differ so you can review them.
+- Read-only: never rewrites config files, executes server commands, or contacts remote MCP endpoints.
+- Values stay in memory during comparison and are excluded from all report formats.
+- `--user` is opt-in so personal configurations are never scanned unexpectedly.
+- See [SECURITY.md](SECURITY.md) for private vulnerability reporting.
 
 ## Related projects
 
-This project focuses on cross-client configuration comparison and value-free drift reports. It does not diagnose server health or audit server behavior. For adjacent workflows, see [`mcp-doctor`](https://github.com/realwigu/mcp-doctor) for broader server diagnosis, security checks, and benchmarks, and [`mcp-config-doctor`](https://github.com/aolingge/mcp-config-doctor) for validating individual config files and setup. [`egao1980/mcp-parity`](https://github.com/egao1980/mcp-parity) tests MCP protocol interoperability across SDKs; it is a different kind of parity check.
+- [`mcp-sync`](https://github.com/zweiklang/mcp-sync) — synchronizes MCP server configurations across clients (write/sync workflow).
+- [`mcp-doctor`](https://github.com/realwigu/mcp-doctor) — server health diagnosis, runtime checks, and benchmarks.
+- [`mcp-config-doctor`](https://github.com/aolingge/mcp-config-doctor) — single-config validation and setup diagnostics.
+- [`egao1980/mcp-parity`](https://github.com/egao1980/mcp-parity) — MCP protocol interoperability testing across SDKs.
 
-## Contributing
+## Documentation & governance
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Adapter contributions should include official documentation for the config format and sanitized examples.
+- [Troubleshooting & FAQ](docs/TROUBLESHOOTING.md)
+- [Roadmap](ROADMAP.md)
+- [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
 
 ## License
 

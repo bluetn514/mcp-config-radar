@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-15T14:25:00+08:00",
+  "tasks": [
+    {
+      "id": "P0-AUDIT",
+      "phase": 0,
+      "title": "Audit existing repository, competitors, and Codex OSS criteria",
+      "status": "done",
+      "priority": 1,
+      "dependsOn": []
+    },
+    {
+      "id": "P1-MODELS-DISCOVERY",
+      "phase": 1,
+      "title": "Add scope tracking, Codex project config, Antigravity, and VS Code user discovery",
+      "status": "done",
+      "priority": 1,
+      "dependsOn": ["P0-AUDIT"]
+    },
+    {
+      "id": "P1-LOADER-JSONC",
+      "phase": 1,
+      "title": "Add JSONC comment/trailing-comma support and graceful shared settings loading",
+      "status": "done",
+      "priority": 1,
+      "dependsOn": ["P1-MODELS-DISCOVERY"]
+    },
+    {
+      "id": "P1-COMPARE-DIAGNOSTICS",
+      "phase": 1,
+      "title": "Normalize schema aliases and add MCP401/MCP402/MCP403 diagnostics and filters",
+      "status": "done",
+      "priority": 1,
+      "dependsOn": ["P1-LOADER-JSONC"]
+    },
+    {
+      "id": "P1-REPORT-CLI",
+      "phase": 1,
+      "title": "Add Markdown report format, --ignore-server/field, --fail-on any, and bump to 0.2.0",
+      "status": "done",
+      "priority": 1,
+      "dependsOn": ["P1-COMPARE-DIAGNOSTICS"]
+    },
+    {
+      "id": "P2-TESTS",
+      "phase": 2,
+      "title": "Create unit, integration, cross-platform, malformed-config, and canary secret-safety tests (>=85% coverage)",
+      "status": "done",
+      "priority": 1,
+      "dependsOn": ["P1-REPORT-CLI"]
+    },
+    {
+      "id": "P2-CI-RELEASE",
+      "phase": 2,
+      "title": "Configure GitHub Actions cross-OS CI and reproducible tag release workflows",
+      "status": "done",
+      "priority": 2,
+      "dependsOn": ["P2-TESTS"]
+    },
+    {
+      "id": "P3-DOCS-TEMPLATES",
+      "phase": 3,
+      "title": "Standardize READMEs, CHANGELOG, CODE_OF_CONDUCT, ROADMAP, TROUBLESHOOTING, examples, and GitHub templates",
+      "status": "done",
+      "priority": 2,
+      "dependsOn": ["P2-TESTS"]
+    },
+    {
+      "id": "P4-ECOSYSTEM",
+      "phase": 4,
+      "title": "Research ecosystem channels and prepare pending-approval submission checklist",
+      "status": "done",
+      "priority": 3,
+      "dependsOn": ["P3-DOCS-TEMPLATES"]
+    },
+    {
+      "id": "P5-CODEX-APPLICATION",
+      "phase": 5,
+      "title": "Draft honest, verifiable Codex for Open Source application files under docs/codex-oss-application/",
+      "status": "done",
+      "priority": 2,
+      "dependsOn": ["P2-TESTS", "P3-DOCS-TEMPLATES"]
+    },
+    {
+      "id": "P6-FINAL-VERIFY",
+      "phase": 6,
+      "title": "Run full lint, test, coverage, build, CLI smoke checks, update .agent/, and commit locally",
+      "status": "done",
+      "priority": 1,
+      "dependsOn": ["P2-CI-RELEASE", "P3-DOCS-TEMPLATES", "P4-ECOSYSTEM", "P5-CODEX-APPLICATION"]
+    },
+    {
+      "id": "P7-USER-APPROVAL-GATED",
+      "phase": 6,
+      "title": "Push main, tag v0.2.0, publish to PyPI, submit ecosystem PRs, and submit Codex OSS form (requires user approval)",
+      "status": "pending",
+      "priority": 1,
+      "dependsOn": ["P6-FINAL-VERIFY"]
+    }
+  ]
+}

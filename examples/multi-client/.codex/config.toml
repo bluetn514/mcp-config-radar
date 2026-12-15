@@ -1,0 +1,10 @@
+[mcp_servers.github]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-github"]
+
+[mcp_servers.github.env]
+GITHUB_PERSONAL_ACCESS_TOKEN = "${GITHUB_TOKEN}"
+
+[mcp_servers.docs]
+url = "https://mcp.example.com/docs"
+http_headers = { Authorization = "Bearer ${DOCS_TOKEN}" }

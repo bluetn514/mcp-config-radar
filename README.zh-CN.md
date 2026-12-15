@@ -2,17 +2,25 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md)
 
-**在不同 AI 编程工具之间比较 MCP 服务器配置，用不泄露敏感值的差异报告接入 CI。**
+**在不同 AI 编程工具之间检测 MCP 服务器配置漂移、作用域冲突与明文凭证风险，生成不泄露敏感值的 CI 报告。**
 
-![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
-![零运行时依赖](https://img.shields.io/badge/runtime-zero%20dependencies-2E8B57)
-![许可证：MIT](https://img.shields.io/badge/license-MIT-blue)
+[![CI](https://github.com/bluetn514/mcp-config-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/bluetn514/mcp-config-radar/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![零运行时依赖](https://img.shields.io/badge/runtime-zero%20dependencies-2E8B57)](#安装)
+[![许可证：MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-同一个 MCP 服务器可能同时配置在 Claude Code、Cursor、VS Code 或 Gemini CLI 中。参数或环境变量稍有不同，就可能导致它在一个工具里能用、在另一个工具里失败。MCP Config Radar 会在本机比较这些配置，并生成适合 CI 使用的报告；敏感配置值不会被写入报告。
+当同一个 MCP 服务器同时配置在 **Claude Code**、**OpenAI Codex**、**Cursor**、**VS Code**、**Gemini CLI** 和 **Antigravity** 中时，参数、环境变量名或 HTTP 请求头的微小差异就可能导致它在一个客户端正常、在另一个客户端静默失败。`mcp-config-radar` 采用只读方式、零运行时依赖地在本地比对配置，并输出不暴露任何敏感值的报告。
 
 ![MCP Config Radar 比较不同客户端的配置文件，并只报告发生差异的字段](docs/overview.svg)
 
-## 快速开始
+## 为什么选择 MCP Config Radar？
+
+- **只读与零执行**：不同于会改写配置的同步工具或会启动服务的运行时检测工具，本工具不会修改文件、不会拉起本地进程、也不会发起网络请求。
+- **跨格式兼容**：原生解析 JSON、JSONC（`//` 注释、`/* */` 块注释、尾随逗号）以及 Codex TOML（`[mcp_servers]`、`http_headers`），并统一 `url` / `serverUrl` / `httpUrl` 等字段别名。
+- **报告脱敏保证**：命令参数、环境变量值、URL 凭证和 HTTP 请求头值仅在内存中比对，**绝不**输出到 `text`、`json`、`markdown` 或 `sarif` 报告中。
+- **零运行时依赖**：仅使用 Python 3.11+ 标准库，供应链风险极低。
+
+## 安装
 
 需要 Python 3.11 或更高版本。
 
@@ -21,7 +29,7 @@ python -m pip install .
 mcp-config-radar .
 ```
 
-也可以从仓库安装：
+或从本地克隆安装：
 
 ```bash
 git clone https://github.com/bluetn514/mcp-config-radar.git
@@ -29,16 +37,24 @@ cd mcp-config-radar
 python -m pip install .
 ```
 
-不安装命令入口时，也可以直接运行：
+不安装命令入口时也可以直接运行：
 
 ```bash
 python -m mcp_config_radar .
 ```
 
-示例输出：
+## 快速开始
+
+运行仓库自带的基础示例：
+
+```bash
+mcp-config-radar examples/project
+```
+
+真实运行输出：
 
 ```text
-mcp-config-radar 0.1.0
+mcp-config-radar 0.2.0
 
 Scanned 3 config(s) and 3 server definition(s).
   claude-code      .mcp.json (1 server(s))
@@ -46,42 +62,66 @@ Scanned 3 config(s) and 3 server definition(s).
   vscode           .vscode/mcp.json (1 server(s))
 
 CONFIGURATION DRIFT
-  DRIFT    server 'github' differs between .mcp.json and .cursor/mcp.json; fields: env
-  DRIFT    server 'github' differs between .mcp.json and .vscode/mcp.json; fields: args, env
+  DRIFT     server 'github' differs between .mcp.json and .cursor/mcp.json; fields: env
+  DRIFT     server 'github' differs between .cursor/mcp.json and .vscode/mcp.json; fields: env
   Values for command args, environment variables, and HTTP headers are never printed.
 
-Summary: 2 drift, 0 missing expected server(s), 0 config error(s).
+Summary: 2 drift, 0 missing expected server(s), 0 conflict(s), 0 hygiene warning(s), 0 config error(s).
 ```
 
-可以先试试仓库自带的示例：
+也可以运行覆盖 **Antigravity**、**Codex**（TOML）、**Cursor** 和 **VS Code**（JSONC）的多客户端示例：
 
 ```bash
-mcp-config-radar examples/project
+mcp-config-radar examples/multi-client
 ```
 
-## 检查内容
+真实运行输出：
 
-- 在受支持的配置文件中查找同名 MCP 服务器，比较传输方式、命令、参数、工作目录、URL、启用状态、环境变量和 HTTP 请求头。
-- 使用 `--expect` 指定需要包含服务器配置的客户端，检查是否有客户端缺失配置。
-- 检查无效 JSON/TOML、重复 JSON 键和格式错误的服务器配置表。
-- 输出可读文本、JSON 或 SARIF，方便本地查看或接入代码扫描流程。
-- 发现配置差异时返回 `1`；配置无法读取或格式无效时返回 `2`，可用于 CI。
+```text
+mcp-config-radar 0.2.0
+
+Scanned 4 config(s) and 6 server definition(s).
+  antigravity      .agents/mcp_config.json (2 server(s))
+  codex            .codex/config.toml (2 server(s))
+  cursor           .cursor/mcp.json (1 server(s))
+  vscode           .vscode/mcp.json (1 server(s))
+
+CONFIGURATION DRIFT
+  DRIFT     server 'github' differs between .agents/mcp_config.json and .cursor/mcp.json; fields: env
+  DRIFT     server 'github' differs between .codex/config.toml and .cursor/mcp.json; fields: env
+  DRIFT     server 'github' differs between .cursor/mcp.json and .vscode/mcp.json; fields: env
+  Values for command args, environment variables, and HTTP headers are never printed.
+
+Summary: 3 drift, 0 missing expected server(s), 0 conflict(s), 0 hygiene warning(s), 0 config error(s).
+```
+
+## 检测规则码
+
+| 规则码 | 级别 | 说明 |
+| --- | --- | --- |
+| `MCP001` | `error` | 文件不可读、重复 JSON 键、无效 JSON/JSONC/TOML 或非法服务器映射 |
+| `MCP201` | `warning` | 同名服务器在不同客户端之间存在配置差异（仅报告差异字段名） |
+| `MCP301` | `warning` | `--expect` 指定的客户端缺少该服务器定义 |
+| `MCP401` | `warning` | 疑似硬编码敏感凭证（仅报告 `env.KEY`、`headers.NAME`、`url`、`args[i]` 位置，不输出值） |
+| `MCP402` | `warning` | 服务器定义不完整或存在冲突（例如缺少 `command`/`url`、两者同时设置或 `args` 非字符串列表） |
+| `MCP403` | `warning` | 同客户端不同作用域（如项目配置与 `--user` 用户配置）之间存在配置冲突 |
 
 ## 支持的配置位置
 
-项目扫描会查找项目目录下的配置文件，并跳过 `.git`、`node_modules`、`.venv`、`vendor` 和 `dist` 等目录。
+项目扫描会遍历项目目录并跳过 `.git`、`node_modules`、`.venv`、`vendor`、`dist` 等目录。
 
 | 客户端 | 项目配置 | `--user` 用户配置 |
 | --- | --- | --- |
 | Claude Code | `.mcp.json` | `~/.claude.json` |
+| Codex | `.codex/config.toml` | `$CODEX_HOME/config.toml` / `~/.codex/config.toml` |
+| Antigravity | `.agents/mcp_config.json` | `~/.gemini/config/mcp_config.json` |
 | Cursor | `.cursor/mcp.json` | `~/.cursor/mcp.json` |
-| VS Code | `.vscode/mcp.json` | — |
+| VS Code | `.vscode/mcp.json`（支持 JSON/JSONC） | 按操作系统确定的 `Code/User/mcp.json` |
 | Gemini CLI | `.gemini/settings.json` | `~/.gemini/settings.json` |
-| Codex | — | `~/.codex/config.toml` |
 | Claude Desktop | — | 按操作系统确定的 `claude_desktop_config.json` |
 | Windsurf | — | `~/.codeium/windsurf/mcp_config.json` |
 
-只有指定 `--user` 时才会读取用户级配置。其他路径可通过 `--config PATH` 显式添加。
+只有指定 `--user` 时才会读取用户级配置；其他路径可通过 `--config PATH` 显式传入。
 
 ## 常用示例
 
@@ -91,52 +131,55 @@ mcp-config-radar examples/project
 mcp-config-radar . --user
 ```
 
-### 指定必须配置该服务器的客户端
+### 指定必须包含服务器的客户端
 
 ```bash
 mcp-config-radar . --expect cursor,vscode,codex
 ```
 
-此检查默认不启用，因为不同项目使用的编辑器并不相同。
+### 忽略已知差异
 
-### 输出 JSON 报告
+```bash
+mcp-config-radar . --ignore-server local-dev --ignore-field env
+```
+
+### 输出 JSON、Markdown 与 SARIF 报告
 
 ```bash
 mcp-config-radar . --format json > mcp-config-radar.json
-```
-
-### 输出 SARIF 报告
-
-```bash
+mcp-config-radar . --format markdown >> "$GITHUB_STEP_SUMMARY"
 mcp-config-radar . --format sarif > mcp-config-radar.sarif
 ```
 
-可以参考 [GitHub Actions 示例](examples/ci/mcp-config-radar.yml)，上传 SARIF 并在发现配置差异时让 CI 失败。
+GitHub Actions 集成方式见 [examples/ci/mcp-config-radar.yml](examples/ci/mcp-config-radar.yml)。
 
-### 检查自定义路径
+### 控制 CI 退出码策略
 
-```bash
-mcp-config-radar . --config ./config/team-mcp.json
-```
+- `--fail-on drift`（默认）：当存在 `MCP201`、`MCP301` 或 `MCP403` 时返回 `1`。
+- `--fail-on any`：存在 `MCP401` 或 `MCP402` 规范/安全告警时也返回 `1`。
+- `--fail-on never`：不因告警返回 `1`（若存在 `MCP001` 解析错误仍返回 `2`）。
 
 ## 隐私与安全
 
-- 工具只读配置，不会改写文件、执行 MCP 服务器命令或连接远程 MCP 服务。
-- 配置值保留在本机内存中进行比较。
-- 报告不会包含命令参数、环境变量值、URL 凭证或 HTTP 请求头值；对这些字段只报告发生差异的字段名。
-- 只有在明确需要扫描个人配置时才使用 `--user`。
-
-## 项目范围
-
-MCP Config Radar 比较不同客户端配置文件中同名服务器的条目。它不会启动进程、探测服务地址、测试凭证、测量服务器性能，也不会判断配置差异是否符合你的预期；它会指出差异字段，供你检查。
+- 只读扫描：不会修改配置文件、执行服务器命令或访问远程端点。
+- 配置值仅在内存中比对，不会写入任何报告格式。
+- 默认不读取个人主目录配置，需显式传入 `--user`。
+- 安全漏洞请遵循 [SECURITY.md](SECURITY.md) 中的私密披露方式。
 
 ## 相近项目
 
-本项目专注于跨客户端配置比较和不暴露配置值的差异报告，不负责诊断服务器健康或审计服务器行为。相关工具包括：[`mcp-doctor`](https://github.com/realwigu/mcp-doctor)，用于更广泛的服务器诊断、安全检查和性能测试；[`mcp-config-doctor`](https://github.com/aolingge/mcp-config-doctor)，用于检查单个配置文件和常见接入问题。 [`egao1980/mcp-parity`](https://github.com/egao1980/mcp-parity) 用于测试不同 SDK 之间的 MCP 协议互通，属于另一种 parity 检查。
+- [`mcp-sync`](https://github.com/zweiklang/mcp-sync)：在多个客户端之间同步写入 MCP 配置。
+- [`mcp-doctor`](https://github.com/realwigu/mcp-doctor)：服务器健康诊断、安全审计与性能基准测试。
+- [`mcp-config-doctor`](https://github.com/aolingge/mcp-config-doctor)：单个配置文件的校验与接入诊断。
+- [`egao1980/mcp-parity`](https://github.com/egao1980/mcp-parity)：测试不同 SDK 之间的 MCP 协议互通性。
 
-## 参与贡献
+## 文档与规范
 
-欢迎提交问题和拉取请求。新增客户端适配时，请附上该客户端配置格式的官方文档链接和已脱敏示例。更多说明见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- [故障排查与 FAQ](docs/TROUBLESHOOTING.md)
+- [路线图](ROADMAP.md)
+- [更新日志](CHANGELOG.md)
+- [参与贡献](CONTRIBUTING.md)
+- [行为准则](CODE_OF_CONDUCT.md)
 
 ## 许可证
 

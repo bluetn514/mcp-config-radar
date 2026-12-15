@@ -12,6 +12,7 @@ class ConfigSource:
     client: str
     path: Path
     root: Path
+    scope: str = "project"
 
     @property
     def display_path(self) -> str:

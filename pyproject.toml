@@ -4,19 +4,18 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mcp-config-radar"
-version = "0.1.0"
+version = "0.2.0"
 description = "Compare MCP server configs across AI coding tools with secret-safe, CI-friendly reports."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "bluetn514" }]
-keywords = ["mcp", "model-context-protocol", "ai", "developer-tools", "configuration"]
+keywords = ["mcp", "model-context-protocol", "ai", "developer-tools", "configuration", "cli", "ci-cd", "security"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
@@ -26,9 +25,42 @@ classifiers = [
 ]
 dependencies = []
 
+[project.urls]
+Homepage = "https://github.com/bluetn514/mcp-config-radar"
+Repository = "https://github.com/bluetn514/mcp-config-radar"
+Issues = "https://github.com/bluetn514/mcp-config-radar/issues"
+Changelog = "https://github.com/bluetn514/mcp-config-radar/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "pytest-cov>=5",
+  "ruff>=0.6",
+  "build>=1.2",
+  "twine>=5",
+]
+
 [project.scripts]
 mcp-config-radar = "mcp_config_radar.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["mcp_config_radar*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["mcp_config_radar"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+
+[tool.ruff]
+target-version = "py311"
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]

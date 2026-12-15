@@ -1,0 +1,33 @@
+name: Client Adapter Request
+description: Request support for a new AI coding client or MCP config format
+title: "[adapter]: "
+labels: ["enhancement", "adapter"]
+body:
+  - type: input
+    id: client_name
+    attributes:
+      label: Client / Tool Name
+      placeholder: "e.g., Zed, JetBrains AI, Roo Code"
+    validations:
+      required: true
+  - type: input
+    id: official_docs
+    attributes:
+      label: Official Documentation URL
+      description: Link to official documentation describing the MCP configuration file path and schema.
+    validations:
+      required: true
+  - type: textarea
+    id: paths
+    attributes:
+      label: Official Config Paths (Project & User across OSes)
+      description: List project-level and user-level paths on Linux, macOS, and Windows.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Sanitized Config Example
+      description: Provide a sanitized example without real tokens or credentials.
+    validations:
+      required: true
