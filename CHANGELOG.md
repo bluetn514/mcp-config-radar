@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 — 2026-12-15
+
+### Changed
+- Configured PyPI Trusted Publishing (OIDC) in `.github/workflows/release.yml` for automated wheel/sdist releases to PyPI.
+
 ## 0.2.0 — 2026-12-15
 
 ### Added
