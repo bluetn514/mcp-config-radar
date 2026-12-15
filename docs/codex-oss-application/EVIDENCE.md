@@ -9,7 +9,7 @@ All facts below were directly verified from the GitHub API, PyPI JSON API, repos
 - **GitHub Releases**:
   - `v0.2.1`: https://github.com/bluetn514/mcp-config-radar/releases/tag/v0.2.1 (wheel + sdist assets attached)
   - `v0.2.0`: https://github.com/bluetn514/mcp-config-radar/releases/tag/v0.2.0 (wheel + sdist assets attached)
-- **Community Metrics (as of 2026-12-15 baseline)**: 1 star, 0 forks, 0 external open issues/PRs
+- **Community Metrics (as of 2026-12-15 baseline)**: 1 star, 0 forks, 0 external open issues/PRs; GitHub Discussions enabled; ecosystem PR submitted at https://github.com/RoggeOhta/awesome-codex-cli/pull/777
 
 ## Engineering & CI Verification
 - **GitHub Actions CI**:

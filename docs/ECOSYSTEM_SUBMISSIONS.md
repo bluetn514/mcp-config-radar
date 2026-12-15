@@ -1,36 +1,38 @@
-# Ecosystem Channels & Pending Submissions
+# Ecosystem Channels & Submission Tracker
 
-This document tracks candidate ecosystem directories, registries, and developer communities for `mcp-config-radar`.
+This document tracks candidate ecosystem directories, package registries, and developer communities for `mcp-config-radar`.
 
-> **Policy:** No external PR, package upload, or community post is submitted without explicit maintainer approval. Items below are prepared and verified for accuracy, awaiting review.
+> **Policy:** External submissions are only executed after maintainer authorization and must strictly follow each target repository's contribution rules.
 
-## 1. Package Registries
+## 1. Package Registries & Releases
 
-| Channel | Status | Eligibility / Requirements | Notes |
-| --- | --- | --- | --- |
-| **PyPI (`mcp-config-radar`)** | Pending Approval | Valid `pyproject.toml`, `build` + `twine check`, README, LICENSE | Enables `pip install mcp-config-radar` and `uvx mcp-config-radar` without cloning |
-| **GitHub Releases (`v0.2.0`)** | Pending Approval | Git tag `v0.2.0`, passing CI, release notes | `.github/workflows/release.yml` builds sdist/wheel automatically on `v*` tag push |
+| Channel | Status | Live URL / Notes |
+| --- | --- | --- |
+| **PyPI (`mcp-config-radar`)** | **Live (`0.2.1`)** | https://pypi.org/project/mcp-config-radar/ (published via Trusted Publishing OIDC) |
+| **GitHub Releases (`v0.2.0`, `v0.2.1`)** | **Live** | https://github.com/bluetn514/mcp-config-radar/releases/tag/v0.2.1 (wheel + sdist attached) |
 
-## 2. Official & Community MCP Lists
+## 2. GitHub Discoverability & Feedback
 
-| Directory | Status | Submission Method | Fit & Differentiation |
-| --- | --- | --- | --- |
-| **Official MCP Servers / Ecosystem Docs** | Pending Approval | PR / community listing (verify current contribution rules) | Developer tooling / configuration governance category |
-| **punkpeye/awesome-mcp-servers** (or equivalent MCP tools lists) | Pending Approval | PR adding 1-line description under Utilities / DevTools | Read-only, secret-safe multi-client drift & CI SARIF checker |
-| **Awesome Codex / Awesome Claude Code / Awesome Cursor lists** | Pending Approval | PR to relevant client-specific awesome lists | Solves multi-tool config drift between Codex TOML and JSON/JSONC clients |
+| Channel | Status | Details |
+| --- | --- | --- |
+| **GitHub Topics** | **Configured** | `ci-cd`, `cli`, `configuration`, `developer-tools`, `mcp`, `model-context-protocol`, `python`, `security`, `claude-code`, `codex`, `cursor`, `sarif`, `vscode` |
+| **GitHub Discussions** | **Enabled** | https://github.com/bluetn514/mcp-config-radar/discussions |
 
-## 3. GitHub Discoverability
+## 3. Curated Lists & Ecosystem PRs
 
-- **Current Topics**: `ci-cd`, `cli`, `configuration`, `developer-tools`, `mcp`, `model-context-protocol`, `python`, `security`
-- **Recommended Additional Topics** (Pending Approval in repo settings): `codex`, `claude-code`, `cursor`, `vscode`, `sarif`
+| Directory | Status | Notes / URL |
+| --- | --- | --- |
+| **`RoggeOhta/awesome-codex-cli`** | **PR Submitted (Open)** | https://github.com/RoggeOhta/awesome-codex-cli/pull/777 (added under `## Cross-Agent Tools`) |
+| **`wong2/awesome-mcp-servers`** | **Blocked by Upstream Permissions** | Forked to `bluetn514/awesome-mcp-servers` (`add-mcp-config-radar` branch pushed), but upstream GraphQL `createPullRequest` returned permission error (`bluetn514 does not have the correct permissions to execute CreatePullRequest`). |
+| **`hesreallyhim/awesome-claude-code`** | **Manual Web Form Only** | `CONTRIBUTING.md` explicitly prohibits `gh` CLI submissions and requires a human-submitted Web UI issue form (`recommend-resource.yml`) plus >=14 days active history or >=100 stars. |
+| **`punkpeye/awesome-mcp-servers`** | **Not Applicable** | Scoped to runnable MCP servers and requires a Glama MCP server listing backlink; `mcp-config-radar` is a CLI governance tool. |
 
-## 4. Developer Communities (Launch / Feedback Channels)
+## 4. Developer Communities (Optional Launch Posts)
 
 | Channel | Status | Purpose |
 | --- | --- | --- |
-| **GitHub Discussions (repo)** | Pending Approval | Q&A, client adapter requests, real user feedback |
-| **r/mcp / r/ClaudeAI / r/codex** | Pending Approval | Gather real multi-client workflow pain points after `v0.2.0` + PyPI release |
-| **Show HN / Lobsters / Dev.to** | Pending Approval | Share concise technical post once PyPI install (`pip install mcp-config-radar`) is live |
+| **r/mcp / r/codex / r/ClaudeAI** | Pending User Post | Share `uvx mcp-config-radar .` / `pip install mcp-config-radar` workflow to gather real user feedback |
+| **Show HN / Dev.to** | Pending User Post | Technical write-up on value-free MCP config drift & SARIF scanning in CI |
 
 ## Ready-to-Use Submission Copy
 

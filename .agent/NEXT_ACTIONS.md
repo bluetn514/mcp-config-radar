@@ -1,8 +1,8 @@
 # Next Actions
 
-1. **Install & Authenticate `gh` CLI (to unblock Action 4 — Ecosystem PRs)**:
-   - Run `winget install GitHub.cli`, `$env:HTTPS_PROXY = "http://127.0.0.1:3067"`, and `gh auth login`, or submit entries in `docs/ECOSYSTEM_SUBMISSIONS.md` via browser.
-2. **Update `README.md` / `README.zh-CN.md` (optional enhancement)**:
-   - Add PyPI badge and `pip install mcp-config-radar` / `uvx mcp-config-radar` quick-start instructions now that `0.2.1` is live on PyPI.
-3. **Codex for Open Source Application**:
-   - After gathering initial community feedback/usage, complete `[FILL IN]` fields in `docs/codex-oss-application/APPLICATION_DRAFT.md` and submit at `https://openai.com/form/codex-for-oss/`.
+1. **Monitor Ecosystem PR**: Watch `https://github.com/RoggeOhta/awesome-codex-cli/pull/777` for maintainer feedback.
+2. **Optional Human Web Submissions**:
+   - Submit `mcp-config-radar` via Web UI form on `hesreallyhim/awesome-claude-code` (once eligible under its 14-day active-development rule).
+   - Optionally share `pip install mcp-config-radar` / `uvx mcp-config-radar .` in developer communities (`r/mcp`, `r/codex`) to gather real user feedback and GitHub Discussions threads.
+3. **Codex for Open Source Application (Action 5 — awaiting user approval)**:
+   - After external usage/feedback develops, fill in `[FILL IN]` fields and live metrics in `docs/codex-oss-application/APPLICATION_DRAFT.md`, then submit at `https://openai.com/form/codex-for-oss/`.
